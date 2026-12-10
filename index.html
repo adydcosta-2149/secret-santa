@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎅 Christmas Secret Santa</title>
+  <style>
+    :root {
+      --bg-dark: #0b221a;
+      --card: rgba(255, 255, 255, 0.08);
+      --card-border: rgba(255, 255, 255, 0.16);
+      --red: #d62828;
+      --red-dark: #a61b1b;
+      --gold: #f7b731;
+      --green: #26a65b;
+      --cream: #fdf8ee;
+      --text-muted: #cbe0d5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #194737 0%, var(--bg-dark) 75%);
+      color: var(--cream);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .snowflake {
+      position: absolute;
+      top: -10px;
+      color: rgba(255, 255, 255, 0.75);
+      user-select: none;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      to { transform: translateY(105dvh) rotate(360deg); }
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 20px 14px 60px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: clamp(1.65rem, 5vw, 2.3rem);
+      color: var(--gold);
+      text-shadow: 0 3px 12px rgba(0,0,0,0.45);
+    }
+    .header p {
+      margin: 6px 0 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.28);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease;
+      color: #fff;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:hover { filter: brightness(1.08); }
+    .btn-red { background: linear-gradient(135deg, var(--red), var(--red-dark)); box-shadow: 0 4px 14px rgba(214, 40, 40, 0.4); }
+    .btn-gold { background: linear-gradient(135deg, #f7b731, #e09100); color: #241700; }
+    .btn-green { background: linear-gradient(135deg, #2ecc71, #1e8449); }
+    .btn-ghost { background: rgba(255,255,255,0.12); color: var(--cream); font-weight: 600; }
+    .btn-sm { padding: 8px 12px; font-size: 0.85rem; border-radius: 8px; }
+    .btn-lg { padding: 16px 24px; font-size: 1.12rem; width: 100%; max-width: 340px; }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 5px;
+    }
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(0,0,0,0.28);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input[type="text"]:focus, textarea:focus { border-color: var(--gold); }
+    textarea { resize: vertical; min-height: 60px; }
+
+    .person-row {
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .person-top {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .person-num {
+      background: var(--red);
+      color: #fff;
+      font-weight: 800;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+    .exclusion-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .pill {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.06);
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .pill.excluded {
+      background: rgba(214, 40, 40, 0.38);
+      border-color: #ff6b6b;
+      color: #ffd6d6;
+      text-decoration: line-through;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+    }
+
+    .link-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      background: rgba(0,0,0,0.25);
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+    .spoiler-badge {
+      font-size: 0.82rem;
+      color: var(--gold);
+      background: rgba(247, 183, 49, 0.14);
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-left: 6px;
+    }
+
+    /* Animated Santa & Roulette Reveal */
+    .reveal-stage {
+      text-align: center;
+      padding: 8px 4px;
+    }
+    .santa-wrap {
+      width: 155px;
+      height: 155px;
+      margin: 0 auto 8px;
+      animation: santaBounce 2.6s ease-in-out infinite;
+    }
+    @keyframes santaBounce {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(1.5deg); }
+    }
+    .santa-eye {
+      transform-origin: center;
+      animation: blink 4s infinite;
+    }
+    @keyframes blink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+    .santa-arm {
+      transform-origin: 135px 115px;
+      animation: wave 1.8s ease-in-out infinite;
+    }
+    @keyframes wave {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-16deg); }
+    }
+
+    .speech-bubble {
+      position: relative;
+      background: #fffdf7;
+      color: #1c2b22;
+      border-radius: 18px;
+      padding: 16px 18px;
+      margin: 12px auto 20px;
+      max-width: 520px;
+      font-size: 1.04rem;
+      line-height: 1.5;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      text-align: left;
+      white-space: pre-line;
+    }
+    .speech-bubble::before {
+      content: "";
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 0 12px 12px;
+      border-style: solid;
+      border-color: transparent transparent #fffdf7 transparent;
+    }
+
+    /* Roulette Slot Box */
+    .roulette-box {
+      display: none;
+      max-width: 380px;
+      margin: 18px auto;
+      padding: 20px 16px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(16, 48, 36, 0.96), rgba(9, 26, 20, 0.98));
+      border: 3px solid var(--gold);
+      box-shadow: 0 0 28px rgba(247, 183, 49, 0.25), 0 12px 30px rgba(0,0,0,0.45);
+    }
+    .roulette-status {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .roulette-card {
+      background: rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 18px 12px;
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+    .roulette-icon {
+      font-size: 3.1rem;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+    .roulette-name {
+      font-size: clamp(1.5rem, 6vw, 2rem);
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .recipient-box {
+      display: none;
+      margin: 20px auto 8px;
+      padding: 24px 18px;
+      max-width: 460px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(214, 40, 40, 0.94), rgba(145, 18, 18, 0.96));
+      border: 3px solid var(--gold);
+      box-shadow: 0 14px 36px rgba(0,0,0,0.45);
+      animation: popIn 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.6); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .recipient-label {
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-size: 0.8rem;
+      color: #ffe3a3;
+      font-weight: 700;
+    }
+    .recipient-name {
+      font-size: clamp(1.9rem, 7vw, 2.7rem);
+      font-weight: 900;
+      color: #fff;
+      margin: 8px 0;
+      text-shadow: 0 3px 10px rgba(0,0,0,0.35);
+    }
+    .party-note {
+      font-size: 0.92rem;
+      color: #ffecec;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(255,255,255,0.35);
+    }
+
+    .error-msg {
+      background: rgba(214, 40, 40, 0.25);
+      border: 1px solid #ff6b6b;
+      color: #ffd6d6;
+      padding: 12px;
+      border-radius: 10px;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .hidden { display: none !important; }
+    .small-note { font-size: 0.83rem; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <div class="snow-container" id="snow"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="container">
+    <div class="header">
+      <h1>🎅 North Pole Secret Santa</h1>
+      <p id="header-sub">Your 18 Guests &amp; Rules Are Pre-Loaded!</p>
+    </div>
+
+    <!-- ==================== HOST / ADMIN VIEW ==================== -->
+    <div id="admin-view" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <strong style="color:var(--gold); font-size:1.1rem;">Step 1: Check Note &amp; Jokes</strong>
+            <div class="small-note">All 18 guests and "no-match" rules are already set up below. Edit any jokes if you want, then tap the red button!</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="resetDefaults()">↺ Reset to Defaults</button>
+        </div>
+        <div style="margin-top:12px;">
+          <label for="party-note-input">Gift Budget / Party Note (shown to everyone on reveal)</label>
+          <input type="text" id="party-note-input" placeholder="e.g., $25 limit • Exchange on Christmas Day!" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong style="color:var(--gold); font-size:1.1rem;">Guests (<span id="guest-count">18</span>)</strong>
+          <button class="btn btn-red btn-sm" onclick="generateMatches()">🎄 Generate Secret Links</button>
+        </div>
+        <p class="small-note" style="margin-top:0;">
+          Crossed-out red names are people they <strong>cannot</strong> draw. Tap any name pill to change rules if needed.
+        </p>
+
+        <div id="people-list"></div>
+
+        <div class="toolbar">
+          <button class="btn btn-green btn-sm" onclick="addPerson()">+ Add Guest</button>
+          <button class="btn btn-red" onclick="generateMatches()">🎄 Generate Matches &amp; Secret Links</button>
+        </div>
+        <div id="admin-error" class="error-msg"></div>
+      </div>
+
+      <div id="results-card" class="card hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <strong style="color:var(--gold); font-size:1.15rem;">🎁 Your 18 Secret Links Are Ready!</strong>
+            <div class="small-note">Text each person ONLY their own link. Do not share the main webpage link in the group chat.</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-sm" onclick="toggleSpoilers()">👁️ Show/Hide Answers</button>
+            <button class="btn btn-gold btn-sm" onclick="copyAllLinks()">📋 Copy All Messages</button>
+          </div>
+        </div>
+        <div id="links-output"></div>
+      </div>
+    </div>
+
+    <!-- ==================== GUEST REVEAL VIEW ==================== -->
+    <div id="guest-view" class="hidden">
+      <div class="card reveal-stage">
+        <div class="santa-wrap">
+          <svg viewBox="0 0 180 180" width="100%" height="100%" aria-label="Animated Santa">
+            <g class="santa-arm">
+              <path d="M128 112 Q155 92 152 72" stroke="#d62828" stroke-width="18" stroke-linecap="round" fill="none"/>
+              <circle cx="152" cy="70" r="10" fill="#ffffff"/>
+              <circle cx="152" cy="64" r="9" fill="#f7b731"/>
+            </g>
+            <path d="M52 112 Q28 122 32 140" stroke="#d62828" stroke-width="18" stroke-linecap="round" fill="none"/>
+            <circle cx="32" cy="142" r="9" fill="#ffffff"/>
+            <ellipse cx="90" cy="132" rx="48" ry="38" fill="#d62828"/>
+            <path d="M44 134 Q90 144 136 134" stroke="#1e1e1e" stroke-width="11" fill="none"/>
+            <rect x="80" y="130" width="20" height="15" rx="3" fill="none" stroke="#f7b731" stroke-width="4"/>
+            <rect x="85" y="102" width="10" height="65" rx="5" fill="#ffffff"/>
+            <circle cx="90" cy="74" r="30" fill="#ffd4b8"/>
+            <circle cx="72" cy="80" r="5" fill="#ff8f8f" opacity="0.65"/>
+            <circle cx="108" cy="80" r="5" fill="#ff8f8f" opacity="0.65"/>
+            <circle class="santa-eye" cx="79" cy="68" r="3.5" fill="#1c2b22"/>
+            <circle class="santa-eye" cx="101" cy="68" r="3.5" fill="#1c2b22"/>
+            <circle cx="90" cy="76" r="5.5" fill="#e86a6a"/>
+            <path d="M58 76 Q58 118 90 120 Q122 118 122 76 Q106 86 90 83 Q74 86 58 76 Z" fill="#ffffff"/>
+            <path d="M90 79 Q75 74 68 85 Q80 90 90 82 Q100 90 112 85 Q105 74 90 79 Z" fill="#f2f2f2"/>
+            <path d="M57 58 Q90 14 128 56 Z" fill="#d62828"/>
+            <path d="M118 42 Q142 46 138 68" stroke="#d62828" stroke-width="14" stroke-linecap="round" fill="none"/>
+            <circle cx="138" cy="70" r="9" fill="#ffffff"/>
+            <rect x="55" y="52" width="70" height="14" rx="7" fill="#ffffff"/>
+          </svg>
+        </div>
+
+        <div class="speech-bubble" id="santa-speech">
+          <span id="speech-text">Ho ho ho! Loading your secret mission...</span>
+        </div>
+
+        <button id="unlock-btn" class="btn btn-red btn-lg" onclick="startReveal()">
+          🎰 Spin &amp; Reveal My Match
+        </button>
+
+        <!-- Spinning Roulette Box -->
+        <div id="roulette-box" class="roulette-box">
+          <div class="roulette-status" id="roulette-status">Shuffling the Naughty &amp; Nice List...</div>
+          <div class="roulette-card">
+            <div class="roulette-icon" id="roulette-icon">🎄</div>
+            <div class="roulette-name" id="roulette-name">...</div>
+          </div>
+        </div>
+
+        <!-- Final Match Card -->
+        <div id="recipient-box" class="recipient-box">
+          <div class="recipient-label">You Are Secret Santa For</div>
+          <div id="recipient-name" class="recipient-name"></div>
+          <div id="party-note-display" class="party-note hidden"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== PRE-LOADED 18 GUESTS & EXCLUSIONS ====================
+    const DEFAULT_NOTE = "Christmas Secret Santa • Have fun and keep it a secret!";
+    const ROULETTE_ROSTER = [
+      { id: "jim", name: "Jim Czarnecki", icon: "🎅" },
+      { id: "debbie", name: "Debbie Czarnecki", icon: "🤶" },
+      { id: "brad", name: "Brad Alpert", icon: "🦌" },
+      { id: "iris", name: "Iris Alpert", icon: "🌟" },
+      { id: "jenn", name: "Jen Nunes", icon: "⛄" },
+      { id: "greg", name: "Greg Nunes", icon: "🎄" },
+      { id: "jeng", name: "Jen Gracida", icon: "🎁" },
+      { id: "joacquin", name: "Joacquin Gracida", icon: "🔔" },
+      { id: "gabby", name: "Gabby Gracida", icon: "🧝‍♀️" },
+      { id: "doug", name: "Doug", icon: "🧦" },
+      { id: "jamie", name: "Jamie", icon: "🍪" },
+      { id: "christine", name: "Christine", icon: "🕯️" },
+      { id: "jeromy", name: "Jeromy", icon: "🛷" },
+      { id: "adrian", name: "Adrian", icon: "🎶" },
+      { id: "charlene", name: "Charlene", icon: "❄️" },
+      { id: "pj", name: "PJ", icon: "☃️" },
+      { id: "matt", name: "Matt", icon: "🧣" },
+      { id: "emma", name: "Emma", icon: "✨" }
+    ];
+
+    function buildDefaultPeople() {
+      const roasts = {
+        jim: "Santa's radar says you're buying for someone who claims they were just 'resting their eyes' during the Christmas movie.",
+        debbie: "Ho ho ho! You got someone suspiciously nice all year—either she deserves an awesome gift or she's great at hiding the evidence!",
+        brad: "Hope you brought your A-game—the elves say Brad secretly grades every Christmas present on a 10-point scale.",
+        iris: "Good news: you're buying for someone fabulous! Bad news: she probably already bought herself half her wish list.",
+        jenn: "Santa checked the list twice and confirmed Jen Nunes runs on 90% holiday spirit and 10% caffeine.",
+        greg: "You drew someone who insists he 'doesn't need anything for Christmas'... while casually leaving 14 shopping tabs open.",
+        jeng: "Ho ho ho! The North Pole algorithm matched you with Jen Gracida—whose gift-wrapping skills put Santa's workshop to shame.",
+        joacquin: "You're buying for a certified holiday MVP—rumor has it Joacquin only agreed to Secret Santa for the food and chaos.",
+        gabby: "Alert from the elves: you're shopping for Gabby Gracida! No pressure—just don't get anything cringey.",
+        doug: "Santa says Doug claims he's impossible to shop for, which is really just code for 'surprise me with something awesome.'",
+        jamie: "You got Jamie! Definitely on the Nice List—though the elves noted a slight weakness for cozy vibes and good snacks.",
+        christine: "Ho ho ho! You're buying for Christine—Santa says she's been extra nice this year, so don't cheap out on the wrapping!",
+        jeromy: "The elves picked a wild card for you! Santa's note just says: 'Jeromy—handle with humor and good snacks.'",
+        adrian: "You're Secret Santa for Adrian! Legend says he's already trying to guess who drew his name right now.",
+        charlene: "Santa's sleigh bells are ringing for Charlene! Keep it thoughtful, fun, or delicious and you'll be her favorite person.",
+        pj: "Breaking news from the North Pole: you got PJ! Santa recommends something fun—no boring socks allowed!",
+        matt: "Ho ho ho! You drew Matt. The elves say he acts chill about gifts, but definitely appreciates something clever.",
+        emma: "Lucky you—you got Emma! Santa's elves say anything cozy, fun, or festive is an instant win here."
+      };
+
+      const gracidas = ["jeng", "joacquin", "gabby"];
+      const noGracidas = ["doug", "jamie", "jeromy", "pj", "brad", "iris", "matt", "emma"];
+      const households = [
+        ["jim", "debbie"],
+        ["brad", "iris"],
+        ["jenn", "greg"],
+        ["jeng", "joacquin", "gabby"],
+        ["doug", "jamie"],
+        ["adrian", "charlene"],
+        ["matt", "emma"]
+      ];
+
+      return ROULETTE_ROSTER.map(p => {
+        const ex = new Set();
+        households.forEach(group => {
+          if (group.includes(p.id)) group.forEach(id => { if (id !== p.id) ex.add(id); });
+        });
+        if (noGracidas.includes(p.id)) gracidas.forEach(g => ex.add(g));
+        if (gracidas.includes(p.id)) noGracidas.forEach(s => ex.add(s));
+        return {
+          id: p.id,
+          name: p.name,
+          icon: p.icon,
+          excludeIds: Array.from(ex),
+          roast: roasts[p.id] || ""
+        };
+      });
+    }
+
+    // ==================== SNOWFALL ====================
+    (function initSnow() {
+      const container = document.getElementById("snow");
+      const flakes = ["❄", "❅", "❆", "•"];
+      for (let i = 0; i < 32; i++) {
+        const el = document.createElement("div");
+        el.className = "snowflake";
+        el.textContent = flakes[i % flakes.length];
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.fontSize = (10 + Math.random() * 14) + "px";
+        el.style.opacity = (0.3 + Math.random() * 0.6).toFixed(2);
+        el.style.animationDuration = (6 + Math.random() * 9) + "s";
+        el.style.animationDelay = (-Math.random() * 12) + "s";
+        container.appendChild(el);
+      }
+    })();
+
+    // ==================== URL PAYLOAD CODEC ====================
+    const SECRET_KEY = "NorthPole2026!";
+
+    function encodePayload(obj) {
+      const bytes = new TextEncoder().encode(JSON.stringify(obj));
+      const xored = new Uint8Array(bytes.length);
+      for (let i = 0; i < bytes.length; i++) {
+        xored[i] = bytes[i] ^ SECRET_KEY.charCodeAt(i % SECRET_KEY.length);
+      }
+      let bin = "";
+      for (let i = 0; i < xored.length; i++) bin += String.fromCharCode(xored[i]);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodePayload(str) {
+      let b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i) ^ SECRET_KEY.charCodeAt(i % SECRET_KEY.length);
+      }
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    // ==================== ROUTING ====================
+    const params = new URLSearchParams(window.location.search);
+    const secretParam = params.get("s");
+    let guestData = null;
+
+    if (secretParam) {
+      try {
+        guestData = decodePayload(secretParam);
+        initGuestView(guestData);
+      } catch (e) {
+        initAdminView();
+      }
+    } else {
+      initAdminView();
+    }
+
+    // ==================== ADMIN MODE ====================
+    const STORAGE_KEY = "santa_host_draft_v2";
+    let people = [];
+    let generatedResults = [];
+    let showSpoilers = false;
+
+    function initAdminView() {
+      document.getElementById("admin-view").classList.remove("hidden");
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed.people && parsed.people.length > 0) {
+            people = parsed.people;
+            document.getElementById("party-note-input").value = parsed.note ?? DEFAULT_NOTE;
+          }
+        } catch {}
+      }
+      if (people.length === 0) {
+        people = buildDefaultPeople();
+        document.getElementById("party-note-input").value = DEFAULT_NOTE;
+        saveDraft();
+      }
+      renderPeople();
+      document.getElementById("party-note-input").addEventListener("input", saveDraft);
+    }
+
+    function saveDraft() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        note: document.getElementById("party-note-input").value,
+        people
+      }));
+    }
+
+    function resetDefaults() {
+      if (!confirm("Reset all 18 guests, rules, and jokes back to the defaults?")) return;
+      people = buildDefaultPeople();
+      document.getElementById("party-note-input").value = DEFAULT_NOTE;
+      document.getElementById("results-card").classList.add("hidden");
+      saveDraft();
+      renderPeople();
+    }
+
+    function uid() { return Math.random().toString(36).slice(2, 9); }
+
+    function addPerson() {
+      people.push({ id: uid(), name: "", icon: "🎁", excludeIds: [], roast: "" });
+      saveDraft();
+      renderPeople();
+    }
+
+    function removePerson(id) {
+      people = people.filter(p => p.id !== id);
+      people.forEach(p => { p.excludeIds = p.excludeIds.filter(eid => eid !== id); });
+      saveDraft();
+      renderPeople();
+    }
+
+    function updateField(id, field, value) {
+      const p = people.find(x => x.id === id);
+      if (p) {
+        p[field] = value;
+        saveDraft();
+        if (field === "name") updateExclusionLabels();
+      }
+    }
+
+    function toggleExclusion(personId, targetId) {
+      const p = people.find(x => x.id === personId);
+      if (!p) return;
+      if (p.excludeIds.includes(targetId)) {
+        p.excludeIds = p.excludeIds.filter(x => x !== targetId);
+      } else {
+        p.excludeIds.push(targetId);
+      }
+      saveDraft();
+      renderPeople();
+    }
+
+    function updateExclusionLabels() {
+      document.querySelectorAll("[data-target-id]").forEach(el => {
+        const target = people.find(p => p.id === el.dataset.targetId);
+        if (target) el.textContent = target.name.trim() || "Unnamed";
+      });
+    }
+
+    function renderPeople() {
+      const list = document.getElementById("people-list");
+      document.getElementById("guest-count").textContent = people.length;
+      list.innerHTML = "";
+
+      people.forEach((p, idx) => {
+        const row = document.createElement("div");
+        row.className = "person-row";
+        const others = people.filter(o => o.id !== p.id);
+        const pillsHtml = others.map(o => {
+          const isEx = p.excludeIds.includes(o.id);
+          return `<span class="pill ${isEx ? "excluded" : ""}" data-target-id="${o.id}" onclick="toggleExclusion('${p.id}', '${o.id}')">${escapeHtml(o.name.trim() || "Unnamed")}</span>`;
+        }).join("");
+
+        row.innerHTML = `
+          <div class="person-top">
+            <div class="person-num">${idx + 1}</div>
+            <input type="text" placeholder="Guest Name" value="${escapeAttr(p.name)}" oninput="updateField('${p.id}', 'name', this.value)" />
+            <button class="btn btn-ghost btn-sm" onclick="removePerson('${p.id}')" title="Remove">✕</button>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label>Santa's Joke ABOUT ${escapeHtml(p.name || "this person")}:</label>
+            <textarea oninput="updateField('${p.id}', 'roast', this.value)">${escapeHtml(p.roast)}</textarea>
+          </div>
+          <div>
+            <label>Cannot buy for (crossed out = excluded):</label>
+            <div class="exclusion-pills">${pillsHtml}</div>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    // ==================== BACKTRACKING MATCHER ====================
+    function generateMatches() {
+      const errBox = document.getElementById("admin-error");
+      errBox.style.display = "none";
+
+      const active = people.map(p => ({ ...p, name: p.name.trim(), roast: p.roast.trim() }));
+      if (active.length < 2) return showAdminError("Please add at least 2 guests.");
+      if (active.some(p => !p.name)) return showAdminError("Make sure every guest has a name.");
+
+      const allowed = new Map();
+      for (const giver of active) {
+        const valid = active
+          .filter(rec => rec.id !== giver.id && !giver.excludeIds.includes(rec.id))
+          .map(rec => rec.id);
+        if (valid.length === 0) {
+          return showAdminError(`${giver.name} has no one left they can buy for! Tap a crossed-out name to allow someone.`);
+        }
+        allowed.set(giver.id, shuffle(valid));
+      }
+
+      const givers = [...active].sort((a, b) => allowed.get(a.id).length - allowed.get(b.id).length);
+      const assignment = new Map();
+      const usedRecipients = new Set();
+      let steps = 0;
+
+      function solve(idx) {
+        if (++steps > 100000) return false;
+        if (idx === givers.length) return true;
+        const giver = givers[idx];
+        for (const recId of allowed.get(giver.id)) {
+          if (!usedRecipients.has(recId)) {
+            usedRecipients.add(recId);
+            assignment.set(giver.id, recId);
+            if (solve(idx + 1)) return true;
+            usedRecipients.delete(recId);
+            assignment.delete(giver.id);
+          }
+        }
+        return false;
+      }
+
+      if (!solve(0)) {
+        return showAdminError("No valid match is possible with these rules. Try removing 1 or 2 exclusions.");
+      }
+
+      const baseUrl = window.location.origin + window.location.pathname;
+      const note = document.getElementById("party-note-input").value.trim();
+
+      generatedResults = active.map(giver => {
+        const rec = active.find(x => x.id === assignment.get(giver.id));
+        const roast = rec.roast || `Santa says ${rec.name} has been mostly nice this year... probably!`;
+        const token = encodePayload({
+          g: giver.name,
+          r: rec.name,
+          i: rec.icon || "🎁",
+          j: roast,
+          n: note
+        });
+        return { giver: giver.name, recipient: rec.name, url: `${baseUrl}?s=${token}` };
+      });
+
+      renderResults();
+    }
+
+    function renderResults() {
+      const card = document.getElementById("results-card");
+      const out = document.getElementById("links-output");
+      card.classList.remove("hidden");
+      out.innerHTML = "";
+
+      generatedResults.forEach((item, i) => {
+        const row = document.createElement("div");
+        row.className = "link-item";
+        row.innerHTML = `
+          <div>
+            <strong>${escapeHtml(item.giver)}</strong>
+            <span class="spoiler-badge ${showSpoilers ? "" : "hidden"}">→ ${escapeHtml(item.recipient)}</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <a class="btn btn-ghost btn-sm" href="${item.url}" target="_blank" rel="noopener">Test</a>
+            <button class="btn btn-gold btn-sm" onclick="copyOne(${i}, this)">Copy Text</button>
+          </div>
+        `;
+        out.appendChild(row);
+      });
+      card.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function toggleSpoilers() { showSpoilers = !showSpoilers; renderResults(); }
+
+    function copyOne(idx, btn) {
+      const item = generatedResults[idx];
+      const msg = `🎅 Ho Ho Ho ${item.giver}! Tap your secret link to spin the wheel and see who you got for Secret Santa:\n${item.url}`;
+      copyText(msg, () => {
+        const old = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => btn.textContent = old, 1600);
+      });
+    }
+
+    function copyAllLinks() {
+      const text = generatedResults
+        .map(item => `--- FOR ${item.giver.toUpperCase()} ---\n🎅 Ho Ho Ho ${item.giver}! Tap your secret link to spin the wheel:\n${item.url}`)
+        .join("\n\n");
+      copyText(text, () => alert("All 18 messages copied! Paste them into your Notes app and text each person theirs."));
+    }
+
+    function showAdminError(msg) {
+      const err = document.getElementById("admin-error");
+      err.textContent = "⚠️ " + msg;
+      err.style.display = "block";
+    }
+
+    // ==================== GUEST REVEAL & ROULETTE ====================
+    function initGuestView(data) {
+      document.getElementById("header-sub").textContent = "Official North Pole Assignment";
+      document.getElementById("guest-view").classList.remove("hidden");
+      document.getElementById("speech-text").innerHTML = `Ho ho ho, <strong>${escapeHtml(data.g)}</strong>! 🎄\n\nReady to spin the North Pole Wheel and find out who you're buying a gift for?`;
+    }
+
+    let revealed = false;
+    function startReveal() {
+      if (revealed || !guestData) return;
+      revealed = true;
+
+      playFestiveChime();
+      const btn = document.getElementById("unlock-btn");
+      btn.classList.add("hidden");
+
+      const rBox = document.getElementById("roulette-box");
+      const rStatus = document.getElementById("roulette-status");
+      const rIcon = document.getElementById("roulette-icon");
+      const rName = document.getElementById("roulette-name");
+      rBox.style.display = "block";
+
+      // Build spin pool from the 18 guests (excluding final target on penultimate step)
+      const others = ROULETTE_ROSTER.filter(x => x.name !== guestData.r);
+      const totalTicks = 28;
+      let tick = 0;
+
+      function nextSpin() {
+        tick++;
+        if (tick < totalTicks) {
+          const pick = others[Math.floor(Math.random() * others.length)];
+          rIcon.textContent = pick.icon;
+          rName.textContent = pick.name;
+          playTickSound(400 + tick * 12);
+          if (tick > 18) rStatus.textContent = "Slowing down... almost there...";
+          const progress = tick / totalTicks;
+          const delay = 45 + Math.pow(progress, 2.4) * 320;
+          setTimeout(nextSpin, delay);
+        } else {
+          // Land on the actual match!
+          rIcon.textContent = guestData.i || "🎁";
+          rName.textContent = guestData.r;
+          rStatus.textContent = "🎯 LOCKED IN!";
+          playRevealFanfare();
+
+          setTimeout(() => {
+            rBox.style.display = "none";
+            const fullJoke = `Ho ho ho, ${guestData.g}! Listen closely...\n\n"${guestData.j}"\n\nYour Secret Santa mission is:`;
+            typeWriter(document.getElementById("speech-text"), fullJoke, 24, () => {
+              document.getElementById("recipient-name").textContent = `${guestData.i || "🎁"} ${guestData.r}`;
+              if (guestData.n) {
+                const noteEl = document.getElementById("party-note-display");
+                noteEl.textContent = "📌 " + guestData.n;
+                noteEl.classList.remove("hidden");
+              }
+              document.getElementById("recipient-box").style.display = "block";
+              playRevealFanfare();
+              launchConfetti();
+            });
+          }, 650);
+        }
+      }
+      nextSpin();
+    }
+
+    function typeWriter(el, text, speed, onDone) {
+      el.textContent = "";
+      let i = 0;
+      const timer = setInterval(() => {
+        el.textContent += text.charAt(i);
+        i++;
+        if (i >= text.length) {
+          clearInterval(timer);
+          if (onDone) setTimeout(onDone, 350);
+        }
+      }, speed);
+    }
+
+    // ==================== WEB AUDIO ====================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playNote(freq, startOffset, duration, vol = 0.16) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + startOffset);
+      gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + startOffset + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startOffset + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + startOffset);
+      osc.stop(ctx.currentTime + startOffset + duration);
+    }
+
+    function playTickSound(freq) { playNote(freq, 0, 0.045, 0.07); }
+    function playFestiveChime() {
+      playNote(659.25, 0.0, 0.12);
+      playNote(659.25, 0.14, 0.12);
+      playNote(659.25, 0.28, 0.22);
+    }
+    function playRevealFanfare() {
+      playNote(523.25, 0.0, 0.16);
+      playNote(659.25, 0.11, 0.16);
+      playNote(783.99, 0.22, 0.20);
+      playNote(1046.5, 0.34, 0.50);
+    }
+
+    // ==================== CONFETTI ====================
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#d62828", "#f7b731", "#2ecc71", "#ffffff", "#ff6b6b"];
+      const pieces = Array.from({ length: 130 }, () => ({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 120,
+        y: canvas.height * 0.55,
+        vx: (Math.random() - 0.5) * 14,
+        vy: -6 - Math.random() * 12,
+        size: 6 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.25
+      }));
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.32; p.rot += p.vRot;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+        if (++frames < 160) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function copyText(text, onSuccess) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+      } else fallbackCopy(text, onSuccess);
+    }
+    function fallbackCopy(text, onSuccess) {
+      const ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      document.execCommand("copy"); document.body.removeChild(ta); onSuccess();
+    }
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+    function escapeAttr(s) { return escapeHtml(s); }
+  </script>
+</body>
+  </html>
